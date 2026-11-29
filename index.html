@@ -22,8 +22,8 @@
     <h1>My External Website — Connected to VanguardAuth</h1>
     <p>Deploy this single HTML file anywhere (Vercel, Netlify, GitHub Pages, or localhost) without editing the code. It automatically uses the current page URL as its OAuth 2.0 callback.</p>
     <div class="meta">
-      Auth Server: <strong>https://ais-dev-vpkiseqlfmcvqdcstlvefx-807641906380.asia-east1.run.app</strong><br />
-      Client ID: <strong>cid_991af4a05021dee12fc0ada6</strong><br />
+      Auth Server: <strong>https://sasapp-multiple-backend.onrender.com</strong><br />
+      Client ID: <strong>cid_8dd2948aae71bab1e96cb235</strong><br />
       Current Page URL (paste this in Dashboard): <strong id="current-uri"></strong>
     </div>
 
@@ -44,8 +44,8 @@
   </div>
 
   <script>
-    const AUTH_SERVER = 'https://ais-dev-vpkiseqlfmcvqdcstlvefx-807641906380.asia-east1.run.app';
-    const CLIENT_ID = 'cid_991af4a05021dee12fc0ada6';
+    const AUTH_SERVER = 'https://sasapp-multiple-backend.onrender.com';
+    const CLIENT_ID = 'cid_8dd2948aae71bab1e96cb235';
     const REDIRECT_URI = window.location.origin + window.location.pathname;
     document.getElementById('current-uri').textContent =
       window.location.protocol === 'file:' ? window.location.href : REDIRECT_URI;
@@ -209,7 +209,12 @@
         sessionStorage.setItem('vg_id_claims', JSON.stringify(idClaims));
         renderLoggedIn(userInfo, idClaims);
       } catch (err) {
-        showError(err.message || 'Authentication callback failed');
+        const msg = err && err.message ? err.message : 'Authentication callback failed';
+        if (msg === 'Failed to fetch') {
+          showError('Failed to fetch from ' + AUTH_SERVER + '. Make sure AUTH_SERVER is your public Render URL (not a private ais-dev preview URL) and wait a few seconds if Render is waking up.');
+        } else {
+          showError(msg);
+        }
       }
     })();
   </script>
