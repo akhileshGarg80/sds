@@ -3,156 +3,738 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>External Site Demo — VanguardAuth OAuth 2.0 + PKCE</title>
+
+  <title>VanguardAuth OAuth Demo</title>
+
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 40px 20px; }
-    .card { max-width: 680px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; }
-    h1 { font-size: 20px; margin: 0 0 8px; }
-    p { font-size: 14px; color: #475569; line-height: 1.5; }
-    .meta { font-size: 12px; font-family: ui-monospace, monospace; background: #f1f5f9; padding: 10px 12px; border-radius: 8px; margin: 16px 0; word-break: break-all; }
-    button { background: #2563eb; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #0f172a; margin-left: 8px; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; font-size: 12px; overflow-x: auto; }
-    .err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px; border-radius: 8px; font-size: 13px; margin-top: 12px; }
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 40px 20px;
+    }
+
+    .card {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0 0 10px;
+    }
+
+    p {
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    .info {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .info strong {
+      color: #0f172a;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .login-btn {
+      background: #2563eb;
+      color: white;
+    }
+
+    .logout-btn {
+      background: #0f172a;
+      color: white;
+    }
+
+    .error {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      display: none;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 18px;
+    }
+
+    .profile {
+      display: none;
+      margin-top: 24px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .section-title {
+      font-weight: 700;
+      margin-top: 20px;
+    }
+
+    .muted {
+      font-size: 12px;
+      color: #64748b;
+    }
   </style>
 </head>
+
 <body>
+
   <div class="card">
-    <h1>My External Website — Connected to VanguardAuth</h1>
-    <p>This standalone HTML file integrates your centralized authentication server using OAuth 2.0 Authorization Code + PKCE (S256).</p>
-    <div class="meta">
-      Auth Server: <strong>https://sasapp-multiple-backend.onrender.com</strong><br />
-      Client ID: <strong>cid_a8cd30f2d7a799d1c7055bf2</strong><br />
-      Redirect URI (add this exact URL in Developer Console): <strong id="current-uri"></strong>
+
+    <h1>My External Website</h1>
+
+    <p>
+      This website uses VanguardAuth centralized authentication
+      using OAuth 2.0 Authorization Code Flow with PKCE (S256).
+    </p>
+
+    <div class="info">
+
+      <strong>Auth Server:</strong>
+      <br />
+      https://sasapp-multiple-backend.onrender.com
+
+      <br /><br />
+
+      <strong>Client ID:</strong>
+      <br />
+      cid_a8cd30f2d7a799d1c7055bf2
+
+      <br /><br />
+
+      <strong>Redirect URI:</strong>
+      <br />
+      <span id="redirect-uri"></span>
+
     </div>
 
     <div id="actions">
-      <button id="login-btn">Login with VanguardAuth</button>
-      <button id="logout-btn" class="secondary" style="display:none;">Sign Out</button>
+
+      <button id="login-btn" class="login-btn">
+        Login with VanguardAuth
+      </button>
+
+      <button id="logout-btn" class="logout-btn" style="display:none;">
+        Sign Out
+      </button>
+
     </div>
 
-    <div id="error-box" class="err" style="display:none;"></div>
-    <div id="profile-box" style="display:none; margin-top: 20px;">
-      <p><strong>Authenticated User Info (from /api/v1/oauth/userinfo):</strong></p>
-      <pre id="userinfo-json"></pre>
-      <p><strong>Decoded RS256 ID Token Claims:</strong></p>
-      <pre id="idtoken-json"></pre>
+    <div id="error-box" class="error"></div>
+
+    <div id="success-box" class="success">
+      Authentication successful!
     </div>
+
+    <div id="profile-box" class="profile">
+
+      <p class="section-title">
+        Authenticated User Information
+      </p>
+
+      <pre id="userinfo-json"></pre>
+
+      <p class="section-title">
+        ID Token Claims
+      </p>
+
+      <pre id="idtoken-json"></pre>
+
+    </div>
+
   </div>
 
   <script>
-    const AUTH_SERVER = 'https://sasapp-multiple-backend.onrender.com';
-    const CLIENT_ID = 'cid_a8cd30f2d7a799d1c7055bf2';
-    const REDIRECT_URI = window.location.origin + window.location.pathname;
-    document.getElementById('current-uri').textContent = REDIRECT_URI;
+    // ==================================================
+    // CONFIGURATION
+    // ==================================================
+
+    const AUTH_SERVER =
+      "https://sasapp-multiple-backend.onrender.com";
+
+    const CLIENT_ID =
+      "cid_a8cd30f2d7a799d1c7055bf2";
+
+    // Current website URL
+    const REDIRECT_URI =
+      window.location.origin + window.location.pathname;
+
+    document.getElementById("redirect-uri").textContent =
+      REDIRECT_URI;
+
+
+    // ==================================================
+    // HELPERS
+    // ==================================================
 
     function base64Url(bytes) {
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      let binary = "";
+
+      for (const byte of bytes) {
+        binary += String.fromCharCode(byte);
+      }
+
+      return btoa(binary)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
     }
 
-    function randomString(len) {
-      const arr = new Uint8Array(len);
-      crypto.getRandomValues(arr);
-      return base64Url(arr);
+
+    function randomString(length = 32) {
+      const bytes = new Uint8Array(length);
+
+      crypto.getRandomValues(bytes);
+
+      return base64Url(bytes);
     }
 
-    async function sha256Challenge(verifier) {
+
+    async function createCodeChallenge(verifier) {
       const data = new TextEncoder().encode(verifier);
-      const hash = await crypto.subtle.digest('SHA-256', data);
+
+      const hash = await crypto.subtle.digest(
+        "SHA-256",
+        data
+      );
+
       return base64Url(new Uint8Array(hash));
     }
 
-    function decodeJwt(jwt) {
-      const part = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      return JSON.parse(atob(part.padEnd(part.length + (4 - part.length % 4) % 4, '=')));
-    }
 
-    function showError(msg) {
-      const box = document.getElementById('error-box');
-      box.style.display = 'block';
-      box.textContent = msg;
-    }
+    function decodeJwt(token) {
+      const parts = token.split(".");
 
-    document.getElementById('login-btn').addEventListener('click', async () => {
-      const verifier = randomString(32);
-      const challenge = await sha256Challenge(verifier);
-      const state = randomString(16);
-      const nonce = randomString(16);
-
-      sessionStorage.setItem('vg_verifier', verifier);
-      sessionStorage.setItem('vg_state', state);
-
-      const url = new URL(AUTH_SERVER + '/oauth/authorize');
-      url.searchParams.set('client_id', CLIENT_ID);
-      url.searchParams.set('redirect_uri', REDIRECT_URI);
-      url.searchParams.set('response_type', 'code');
-      url.searchParams.set('scope', 'openid profile email');
-      url.searchParams.set('state', state);
-      url.searchParams.set('nonce', nonce);
-      url.searchParams.set('code_challenge', challenge);
-      url.searchParams.set('code_challenge_method', 'S256');
-      window.location.assign(url.toString());
-    });
-
-    document.getElementById('logout-btn').addEventListener('click', async () => {
-      const rt = sessionStorage.getItem('vg_refresh_token');
-      if (rt) {
-        await fetch(AUTH_SERVER + '/api/v1/oauth/revoke', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: rt }),
-        }).catch(() => {});
+      if (parts.length !== 3) {
+        throw new Error("Invalid JWT format");
       }
-      sessionStorage.clear();
-      window.location.replace(REDIRECT_URI);
-    });
 
-    (async function handleCallback() {
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get('code');
-      const state = params.get('state');
-      if (!code) return;
+      let payload = parts[1]
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
 
-      const expectedState = sessionStorage.getItem('vg_state');
-      const verifier = sessionStorage.getItem('vg_verifier');
-      if (expectedState && state !== expectedState) {
-        showError('State mismatch detected — aborted for CSRF protection.');
+      payload = payload.padEnd(
+        payload.length + (4 - payload.length % 4) % 4,
+        "="
+      );
+
+      const decoded = atob(payload);
+
+      const bytes = Uint8Array.from(
+        decoded,
+        character => character.charCodeAt(0)
+      );
+
+      return JSON.parse(
+        new TextDecoder().decode(bytes)
+      );
+    }
+
+
+    function showError(message) {
+      const box = document.getElementById("error-box");
+
+      box.style.display = "block";
+      box.textContent = message;
+
+      document.getElementById("success-box").style.display =
+        "none";
+    }
+
+
+    function hideError() {
+      document.getElementById("error-box").style.display =
+        "none";
+    }
+
+
+    function cleanUrl() {
+      window.history.replaceState(
+        {},
+        document.title,
+        REDIRECT_URI
+      );
+    }
+
+
+    function showProfile(userInfo, claims) {
+      document.getElementById("profile-box").style.display =
+        "block";
+
+      document.getElementById("success-box").style.display =
+        "block";
+
+      document.getElementById("logout-btn").style.display =
+        "inline-block";
+
+      document.getElementById("login-btn").style.display =
+        "none";
+
+      document.getElementById("userinfo-json").textContent =
+        JSON.stringify(userInfo, null, 2);
+
+      document.getElementById("idtoken-json").textContent =
+        JSON.stringify(claims, null, 2);
+    }
+
+
+    // ==================================================
+    // LOGIN
+    // ==================================================
+
+    document
+      .getElementById("login-btn")
+      .addEventListener("click", async () => {
+
+        try {
+          hideError();
+
+          // PKCE verifier
+          const verifier = randomString(64);
+
+          // PKCE challenge
+          const challenge =
+            await createCodeChallenge(verifier);
+
+          // CSRF state
+          const state = randomString(32);
+
+          // OpenID nonce
+          const nonce = randomString(32);
+
+
+          // Store temporary authentication values
+          sessionStorage.setItem(
+            "vg_verifier",
+            verifier
+          );
+
+          sessionStorage.setItem(
+            "vg_state",
+            state
+          );
+
+          sessionStorage.setItem(
+            "vg_nonce",
+            nonce
+          );
+
+
+          // Build authorization URL
+          const authUrl = new URL(
+            AUTH_SERVER + "/oauth/authorize"
+          );
+
+          authUrl.searchParams.set(
+            "client_id",
+            CLIENT_ID
+          );
+
+          authUrl.searchParams.set(
+            "redirect_uri",
+            REDIRECT_URI
+          );
+
+          authUrl.searchParams.set(
+            "response_type",
+            "code"
+          );
+
+          authUrl.searchParams.set(
+            "scope",
+            "openid profile email"
+          );
+
+          authUrl.searchParams.set(
+            "state",
+            state
+          );
+
+          authUrl.searchParams.set(
+            "nonce",
+            nonce
+          );
+
+          authUrl.searchParams.set(
+            "code_challenge",
+            challenge
+          );
+
+          authUrl.searchParams.set(
+            "code_challenge_method",
+            "S256"
+          );
+
+
+          // Redirect to VanguardAuth
+          window.location.assign(authUrl.toString());
+
+        } catch (error) {
+          showError(error.message);
+        }
+      });
+
+
+    // ==================================================
+    // LOGOUT
+    // ==================================================
+
+    document
+      .getElementById("logout-btn")
+      .addEventListener("click", async () => {
+
+        const refreshToken =
+          sessionStorage.getItem("vg_refresh_token");
+
+        try {
+
+          if (refreshToken) {
+
+            await fetch(
+              AUTH_SERVER + "/api/v1/oauth/revoke",
+              {
+                method: "POST",
+
+                headers: {
+                  "Content-Type": "application/json",
+                },
+
+                body: JSON.stringify({
+                  token: refreshToken,
+                }),
+              }
+            );
+          }
+
+        } catch (error) {
+          console.error("Token revoke error:", error);
+        }
+
+        // Clear local session data
+        sessionStorage.clear();
+
+        // Reload page
+        window.location.replace(REDIRECT_URI);
+      });
+
+
+    // ==================================================
+    // CALLBACK HANDLER
+    // ==================================================
+
+    async function handleCallback() {
+
+      const params = new URLSearchParams(
+        window.location.search
+      );
+
+      const code = params.get("code");
+
+      const returnedState = params.get("state");
+
+      const oauthError = params.get("error");
+
+
+      // OAuth server returned an error
+      if (oauthError) {
+
+        showError(
+          params.get("error_description") ||
+          oauthError
+        );
+
+        cleanUrl();
+
         return;
       }
 
-      try {
-        const tokenRes = await fetch(AUTH_SERVER + '/api/v1/oauth/token', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            grant_type: 'authorization_code',
-            code,
-            client_id: cid_a8cd30f2d7a799d1c7055bf2,
-            redirect_uri: https://sasapp-multiple-backend.onrender.com/oauth/callback,
-            code_verifier: verifier,
-          }),
-        });
-        const tokens = await tokenRes.json();
-        if (!tokenRes.ok) throw new Error(tokens.error || 'Token exchange failed');
 
-        sessionStorage.setItem('vg_refresh_token', tokens.refresh_token);
-        window.history.replaceState({}, '', REDIRECT_URI);
-
-        const userRes = await fetch(AUTH_SERVER + '/api/v1/oauth/userinfo', {
-          headers: { Authorization: 'Bearer ' + tokens.access_token },
-        });
-        const userInfo = await userRes.json();
-
-        document.getElementById('profile-box').style.display = 'block';
-        document.getElementById('logout-btn').style.display = 'inline-block';
-        document.getElementById('userinfo-json').textContent = JSON.stringify(userInfo, null, 2);
-        document.getElementById('idtoken-json').textContent = JSON.stringify(decodeJwt(tokens.id_token), null, 2);
-      } catch (err) {
-        showError(err.message || 'Authentication callback failed');
+      // No authorization code
+      if (!code) {
+        return;
       }
-    })();
+
+
+      // Get stored values
+      const expectedState =
+        sessionStorage.getItem("vg_state");
+
+      const verifier =
+        sessionStorage.getItem("vg_verifier");
+
+      const expectedNonce =
+        sessionStorage.getItem("vg_nonce");
+
+
+      // ==================================================
+      // STATE VALIDATION
+      // ==================================================
+
+      if (
+        !expectedState ||
+        !returnedState ||
+        returnedState !== expectedState
+      ) {
+
+        showError(
+          "Invalid state. Authentication aborted."
+        );
+
+        cleanUrl();
+
+        return;
+      }
+
+
+      // ==================================================
+      // PKCE VALIDATION DATA
+      // ==================================================
+
+      if (!verifier) {
+
+        showError(
+          "PKCE verifier missing. Please login again."
+        );
+
+        cleanUrl();
+
+        return;
+      }
+
+
+      try {
+
+        // ==================================================
+        // TOKEN EXCHANGE
+        // ==================================================
+
+        const tokenResponse = await fetch(
+          AUTH_SERVER + "/api/v1/oauth/token",
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+
+              grant_type: "authorization_code",
+
+              code: code,
+
+              client_id: CLIENT_ID,
+
+              redirect_uri: REDIRECT_URI,
+
+              code_verifier: verifier,
+
+            }),
+          }
+        );
+
+
+        const tokens = await tokenResponse.json();
+
+
+        if (!tokenResponse.ok) {
+
+          throw new Error(
+            tokens.error_description ||
+            tokens.error ||
+            "Token exchange failed"
+          );
+        }
+
+
+        if (!tokens.access_token) {
+
+          throw new Error(
+            "Access token was not returned"
+          );
+        }
+
+
+        // Store refresh token for this browser session
+        if (tokens.refresh_token) {
+
+          sessionStorage.setItem(
+            "vg_refresh_token",
+            tokens.refresh_token
+          );
+        }
+
+
+        // ==================================================
+        // ID TOKEN CLAIMS
+        // ==================================================
+
+        let claims = null;
+
+        if (tokens.id_token) {
+
+          claims = decodeJwt(tokens.id_token);
+
+
+          // Check nonce
+          if (
+            expectedNonce &&
+            claims.nonce !== expectedNonce
+          ) {
+
+            throw new Error(
+              "Nonce validation failed"
+            );
+          }
+
+
+          // Check token expiry
+          if (
+            claims.exp &&
+            claims.exp * 1000 < Date.now()
+          ) {
+
+            throw new Error(
+              "ID Token has expired"
+            );
+          }
+
+
+          // Check audience
+          if (
+            claims.aud &&
+            (
+              Array.isArray(claims.aud)
+                ? !claims.aud.includes(CLIENT_ID)
+                : claims.aud !== CLIENT_ID
+            )
+          ) {
+
+            throw new Error(
+              "ID Token audience validation failed"
+            );
+          }
+        }
+
+
+        // ==================================================
+        // REMOVE AUTH PARAMETERS FROM URL
+        // ==================================================
+
+        cleanUrl();
+
+
+        // ==================================================
+        // USERINFO REQUEST
+        // ==================================================
+
+        const userResponse = await fetch(
+          AUTH_SERVER + "/api/v1/oauth/userinfo",
+          {
+            method: "GET",
+
+            headers: {
+              Authorization:
+                "Bearer " + tokens.access_token,
+            },
+          }
+        );
+
+
+        const userInfo = await userResponse.json();
+
+
+        if (!userResponse.ok) {
+
+          throw new Error(
+            userInfo.error ||
+            "UserInfo request failed"
+          );
+        }
+
+
+        // ==================================================
+        // SUCCESS
+        // ==================================================
+
+        showProfile(userInfo, claims);
+
+
+        // Clear temporary values
+        sessionStorage.removeItem("vg_verifier");
+
+        sessionStorage.removeItem("vg_state");
+
+        sessionStorage.removeItem("vg_nonce");
+
+
+      } catch (error) {
+
+        console.error(error);
+
+        showError(
+          error.message ||
+          "Authentication failed"
+        );
+
+        cleanUrl();
+      }
+    }
+
+
+    // Run callback handler
+    handleCallback();
+
   </script>
+
 </body>
 </html>
